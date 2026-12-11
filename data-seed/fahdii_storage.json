@@ -1,0 +1,121 @@
+{
+  "brand": "FAHDIXMD",
+  "fixedPairCode": "FAHDIXMD",
+  "proUsers": {
+    "923293893540": {
+      "phone": "923293893540",
+      "expiresAt": "2028-01-02T11:20:00.000Z",
+      "addedAt": "2026-12-03T11:21:29.177Z"
+    }
+  },
+  "proNumbers": [
+    "923293893540"
+  ],
+  "freeTrial": {
+    "enabled": true,
+    "expiresAt": "2026-12-09T19:00:00.000Z"
+  },
+  "channels": [
+    "https://whatsapp.com/channel/0029VbEQ7LCBVJl9ThgrC43S",
+    "https://whatsapp.com/channel/0029VbCWPeh6RGJ8b9vJJv2j",
+    "https://whatsapp.com/channel/0029Vb75QOCEQIahOtDtTu38"
+  ],
+  "users": {
+    "923293893540": {
+      "phone": "923293893540",
+      "isPro": true,
+      "status": "error",
+      "code": "FAHDIXMD",
+      "formattedCode": "FAHD-IXMD",
+      "connected": false,
+      "linkedAt": "2026-12-04T05:13:20.921Z",
+      "lastError": "Connection dropped repeatedly. Retry pairing or restart.",
+      "attempts": 215,
+      "createdAt": "2026-12-03T09:39:22.809Z",
+      "updatedAt": "2026-12-04T05:34:17.387Z",
+      "proExpiresAt": "2028-01-02T11:20:00.000Z",
+      "accessMode": "pro",
+      "trialExpiresAt": "2026-12-15T14:56:00.000Z"
+    },
+    "923042618154": {
+      "phone": "923042618154",
+      "isPro": false,
+      "status": "pairing_ready",
+      "code": "FAHDIXMD",
+      "formattedCode": "FAHD-IXMD",
+      "connected": false,
+      "linkedAt": "2026-12-03T10:15:42.101Z",
+      "lastError": null,
+      "attempts": 268,
+      "createdAt": "2026-12-03T09:51:45.933Z",
+      "updatedAt": "2026-12-03T11:16:26.490Z",
+      "accessMode": "pro",
+      "trialExpiresAt": null,
+      "proExpiresAt": null
+    },
+    "923042618151": {
+      "phone": "923042618151",
+      "isPro": false,
+      "proExpiresAt": null,
+      "accessMode": "trial",
+      "status": "pairing_ready",
+      "connected": false,
+      "createdAt": "2026-12-03T10:54:11.208Z",
+      "updatedAt": "2026-12-03T11:09:10.904Z",
+      "attempts": 7,
+      "trialExpiresAt": "2026-12-15T14:56:00.000Z",
+      "code": "FAHDIXMD",
+      "formattedCode": "FAHD-IXMD",
+      "linkedAt": null,
+      "lastError": null
+    },
+    "923042618156": {
+      "phone": "923042618156",
+      "isPro": false,
+      "proExpiresAt": null,
+      "accessMode": "trial",
+      "status": "pairing_ready",
+      "code": "FAHDIXMD",
+      "formattedCode": "FAHD-IXMD",
+      "connected": false,
+      "linkedAt": null,
+      "lastError": null,
+      "attempts": 2,
+      "createdAt": "2026-12-03T11:13:38.394Z",
+      "updatedAt": "2026-12-03T11:16:22.152Z"
+    },
+    "923147847534": {
+      "phone": "923147847534",
+      "isPro": false,
+      "proExpiresAt": null,
+      "accessMode": "trial",
+      "trialExpiresAt": "2026-12-09T19:00:00.000Z",
+      "status": "connected",
+      "code": "FAHDIXMD",
+      "formattedCode": "FAHD-IXMD",
+      "connected": true,
+      "linkedAt": "2026-12-04T07:13:40.628Z",
+      "lastError": null,
+      "attempts": 5,
+      "createdAt": "2026-12-04T05:17:58.952Z",
+      "updatedAt": "2026-12-04T07:13:42.817Z"
+    },
+    "923138071068": {
+      "phone": "923138071068",
+      "isPro": false,
+      "proExpiresAt": null,
+      "accessMode": "trial",
+      "trialExpiresAt": "2026-12-09T19:00:00.000Z",
+      "status": "connected",
+      "code": "FAHDIXMD",
+      "formattedCode": "FAHD-IXMD",
+      "connected": true,
+      "linkedAt": "2026-12-04T07:13:40.622Z",
+      "lastError": null,
+      "attempts": 4,
+      "createdAt": "2026-12-04T07:05:57.020Z",
+      "updatedAt": "2026-12-04T07:13:42.529Z"
+    }
+  },
+  "updatedAt": "2026-12-04T07:13:42.817Z"
+}
