@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAHDII X MD | Web Pairing Board</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #03070c;
+            --surface: rgba(8, 20, 32, 0.88);
+            --surface-2: rgba(13, 31, 48, 0.78);
+            --cyan: #00f3ff;
+            --green: #00ff88;
+            --red: #ff4d6d;
+            --gold: #ffd166;
+            --text: #eafaff;
+            --muted: #8fb8c6;
+            --border: rgba(0, 243, 255, 0.24);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(0, 243, 255, 0.14), transparent 40%),
+                radial-gradient(circle at 88% 18%, rgba(0, 255, 136, 0.1), transparent 42%),
+                linear-gradient(180deg, #06131f 0%, var(--bg) 68%);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            padding: 18px 16px 32px;
+        }
+
+        /* Top Header */
+        .topbar {
+            width: 100%;
+            max-width: 470px;
+            margin: 0 auto 18px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            z-index: 20;
+        }
+        .menu-circle {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            padding: 3px;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.25);
+        }
+        .menu-circle::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: conic-gradient(from 0deg, var(--cyan), var(--green), transparent 65%, var(--cyan));
+            animation: borderSpin 2.6s linear infinite;
+            z-index: 0;
+        }
+        @keyframes borderSpin {
+            to { transform: rotate(360deg); }
+        }
+        .menu-circle img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background: #040b12;
+        }
+        .header-brand {
+            flex: 1;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 2.2px;
+            color: var(--cyan);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(3, 12, 20, 0.9);
+            color: var(--cyan);
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+        .icon-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+            transform: translateY(-1px);
+        }
+
+        /* Sidebar Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 5, 10, 0.76);
+            backdrop-filter: blur(5px);
+            display: none;
+            z-index: 40;
+        }
+        .drawer-backdrop.open { display: block; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            max-width: 85vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #081b2b 0%, #030910 100%);
+            border-left: 1px solid var(--border);
+            box-shadow: -14px 0 40px rgba(0, 0, 0, 0.72);
+            padding: 20px;
+            z-index: 50;
+            transition: right 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+        .sidebar.open { right: 0; }
+        .sidebar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.16);
+        }
+        .sidebar-title {
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--cyan);
+            letter-spacing: 1.4px;
+        }
+        .side-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 243, 255, 0.14);
+            color: var(--text);
+            font-size: 12px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .side-link:hover {
+            border-color: var(--green);
+            background: rgba(0, 255, 136, 0.06);
+            color: var(--green);
+        }
+        .side-tag {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 0.6px;
+        }
+        .side-footer {
+            margin-top: auto;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(2, 10, 18, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.14);
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+        .side-footer b { color: var(--text); }
+
+        /* Main Pairing Panel */
+        .panel {
+            width: 100%;
+            max-width: 470px;
+            margin: 0 auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 26px 22px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 243, 255, 0.08);
+            backdrop-filter: blur(18px);
+        }
+        .pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 10px;
+            letter-spacing: 1.1px;
+            color: var(--green);
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+            margin-bottom: 12px;
+        }
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: dotPulse 1.6s infinite ease-in-out;
+        }
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.65; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+        .card-heading {
+            font-family: 'Cinzel', serif;
+            font-size: 21px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 1.2px;
+            margin: 0 0 5px;
+        }
+        .subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin: 0 0 22px;
+            line-height: 1.5;
+        }
+        label {
+            display: block;
+            font-size: 11px;
+            color: var(--cyan);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: rgba(2, 9, 16, 0.92);
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 243, 255, 0.14);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--green) 100%);
+            color: #031016;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 1.3px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 10px 24px rgba(0, 243, 255, 0.2);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Enhanced Loading Animation */
+        .anim-loader {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(6, 22, 36, 0.95) 0%, rgba(2, 10, 18, 0.95) 100%);
+            border: 1px solid rgba(0, 243, 255, 0.34);
+            box-shadow: 0 0 24px rgba(0, 243, 255, 0.1);
+        }
+        .anim-loader.active {
+            display: block;
+            animation: fadeScale 0.2s ease;
+        }
+        .anim-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--cyan);
+            margin-bottom: 12px;
+        }
+        .dual-ring {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .dual-ring::before,
+        .dual-ring::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid transparent;
+        }
+        .dual-ring::before {
+            border-top-color: var(--cyan);
+            border-right-color: var(--cyan);
+            animation: spinRing 0.9s linear infinite;
+        }
+        .dual-ring::after {
+            inset: 4px;
+            border-bottom-color: var(--green);
+            border-left-color: var(--green);
+            animation: spinReverse 0.65s linear infinite;
+        }
+        .wave-dots {
+            display: inline-flex;
+            gap: 4px;
+            margin-left: auto;
+        }
+        .wave-dots span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: waveBounce 0.9s infinite ease-in-out;
+        }
+        .wave-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .wave-dots span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes waveBounce {
+            0%, 80%, 100% { transform: scale(0.55); opacity: 0.35; }
+            40% { transform: scale(1.25); opacity: 1; }
+        }
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            to { transform: rotate(-360deg); }
+        }
+        .scan-bar {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+        .scan-bar-fill {
+            width: 48%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--cyan), var(--green), var(--cyan));
+            animation: scanSlide 1.1s ease-in-out infinite;
+        }
+        @keyframes scanSlide {
+            0% { transform: translateX(-115%); }
+            100% { transform: translateX(250%); }
+        }
+
+        /* Result Box */
+        .result-box {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 255, 136, 0.45);
+            background: linear-gradient(180deg, rgba(0, 255, 136, 0.09) 0%, rgba(2, 11, 18, 0.92) 100%);
+            display: none;
+            animation: fadeScale 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes fadeScale {
+            from { opacity: 0; transform: translateY(6px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .result-box.error-box {
+            border-color: rgba(255, 77, 109, 0.55);
+            background: linear-gradient(180deg, rgba(255, 77, 109, 0.12) 0%, rgba(16, 6, 12, 0.92) 100%);
+        }
+        .status-line {
+            font-size: 11px;
+            text-align: center;
+            color: var(--cyan);
+            letter-spacing: 0.7px;
+        }
+        .code-display {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--green);
+            text-align: center;
+            letter-spacing: 5px;
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(2, 10, 17, 0.85);
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            box-shadow: 0 0 22px rgba(0, 255, 136, 0.14);
+            cursor: pointer;
+            user-select: all;
+            animation: codeGlow 2.2s ease-in-out infinite;
+        }
+        @keyframes codeGlow {
+            0%, 100% { box-shadow: 0 0 14px rgba(0, 255, 136, 0.12); }
+            50% { box-shadow: 0 0 26px rgba(0, 243, 255, 0.24); }
+        }
+        .copy-btn {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            background: rgba(0, 243, 255, 0.12);
+            color: var(--cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .copy-toast {
+            text-align: center;
+            font-size: 11px;
+            color: var(--green);
+            margin-top: 7px;
+            min-height: 15px;
+        }
+        .error-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--red);
+            text-align: center;
+            letter-spacing: 1px;
+            margin: 10px 0 14px;
+        }
+        .pro-actions {
+            display: none;
+            margin-top: 10px;
+        }
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-owner {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 11px 10px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--green), #00b862);
+            color: #031015;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+        .btn-buy {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 11px 10px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--gold), #f59e0b);
+            color: #031015;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .btn-plans {
+            width: 100%;
+            margin-top: 8px;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--cyan);
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .btn-plans:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .fix-text {
+            margin-top: 12px;
+            padding: 11px;
+            border-radius: 10px;
+            background: rgba(2, 9, 16, 0.9);
+            font-size: 11px;
+            white-space: pre-wrap;
+            color: #d8f8ff;
+            border: 1px solid rgba(0, 243, 255, 0.18);
+            line-height: 1.5;
+        }
+
+        /* Premium View Plans Modal */
+        .plans-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 12, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 70;
+            overflow-y: auto;
+        }
+        .plans-modal-backdrop.open { display: flex; }
+        .plans-modal {
+            width: 100%;
+            max-width: 500px;
+            max-height: 88vh;
+            overflow-y: auto;
+            border-radius: 22px;
+            padding: 22px;
+            background: linear-gradient(170deg, rgba(10, 24, 38, 0.98), rgba(3, 9, 16, 0.98));
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            animation: fadeScale 0.24s ease;
+        }
+        .plans-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.18);
+        }
+        .plans-modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--cyan);
+            letter-spacing: 1.5px;
+        }
+        .plan-card {
+            padding: 15px;
+            border-radius: 15px;
+            background: var(--surface-2);
+            border: 1px solid rgba(0, 243, 255, 0.22);
+            margin-bottom: 12px;
+        }
+        .plan-card.highlight {
+            border-color: rgba(0, 255, 136, 0.48);
+            box-shadow: 0 0 24px rgba(0, 255, 136, 0.08);
+        }
+        .plan-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .plan-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.6px;
+        }
+        .plan-cost {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--green);
+        }
+        .plan-features {
+            margin: 0 0 12px;
+            padding-left: 16px;
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+        .plan-contact-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            color: #031015;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="topbar">
+        <div class="menu-circle" title="FAHDII X MD">
+            <img src="https://i.ibb.co/Y4KkcnCs/IMG-20261130-WA0099.jpg" alt="FAHDII X MD">
+        </div>
+
+        <div class="header-brand">FAHDII X MD</div>
+
+        <button class="icon-btn" id="linesBtn" onclick="toggleSidebar()" title="Menu" aria-label="Menu">&#9776;</button>
+    </header>
+
+    <!-- Sidebar Backdrop & Drawer (No Admin button) -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeSidebar()"></div>
+    <aside class="sidebar" id="sidebarDrawer">
+        <div class="sidebar-head">
+            <div class="sidebar-title">MENU</div>
+            <button class="icon-btn" onclick="closeSidebar()" aria-label="Close Menu">&#10005;</button>
+        </div>
+
+        <a class="side-link" href="/index.html" onclick="closeSidebar()">
+            <span>PAIR GENERATOR</span>
+            <span class="side-tag">ACTIVE</span>
+        </a>
+        <a class="side-link" href="#" onclick="closeSidebar(); openPlansModal(); return false;">
+            <span>VIEW PLANS</span>
+            <span class="side-tag">PKR</span>
+        </a>
+        <a class="side-link" href="https://wa.me/923147847534?text=Assalam%20o%20Alaikum%20Fahad%2C%20I%20want%20to%20contact%20owner%20for%20FAHDII%20X%20MD." target="_blank" rel="noopener">
+            <span>CONTACT OWNER</span>
+            <span class="side-tag">03147847534</span>
+        </a>
+
+        <div class="side-footer">
+            <b>FAHDII X MD</b><br>
+            Fixed Pair Code: <b>FAHDIXMD</b><br>
+            WhatsApp: <b>03147847534</b>
+        </div>
+    </aside>
+
+    <!-- Main Pairing Card -->
+    <main class="panel">
+        <div class="pill-tag">
+            <span class="pulse-dot"></span>
+            <span>FIXED PAIR SYSTEM</span>
+        </div>
+        <h1 class="card-heading">WHATSAPP PAIR LINK</h1>
+        <p class="subtitle">Enter your WhatsApp number with country code to generate FAHDIXMD pair code.</p>
+
+        <label for="phone">WhatsApp Number (With Country Code)</label>
+        <input type="text" id="phone" placeholder="923001234567" autocomplete="off" onkeydown="if(event.key==='Enter') requestPairing()">
+
+        <button class="btn-primary" id="generateBtn" onclick="requestPairing()">GENERATE PAIR CODE</button>
+
+        <div class="anim-loader" id="animLoader">
+            <div class="anim-top">
+                <div class="dual-ring"></div>
+                <span id="animLabel">ᴠᴇʀɪꜰʏɪɴɢ ᴘʀᴏ ꜱᴛᴀᴛᴜꜱ &amp; ᴘʀᴇᴘᴀʀɪɴɢ ꜰᴀʜᴅɪxᴍᴅ...</span>
+                <div class="wave-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="scan-bar">
+                <div class="scan-bar-fill"></div>
+            </div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="status-line" id="statusText">Initializing...</div>
+            <div class="code-display" id="codeText" onclick="copyPairCode('tap')" title="Tap to copy">FAHDIXMD</div>
+            <button class="copy-btn" id="copyBtn" onclick="copyPairCode('button')" style="display:none;">COPY PAIR CODE</button>
+            <div class="copy-toast" id="copyToast"></div>
+
+            <div class="error-text" id="errorText" style="display:none;"></div>
+
+            <div class="pro-actions" id="proActions">
+                <div class="action-grid">
+                    <a class="btn-owner" id="contactOwnerBtn" href="https://wa.me/923147847534" target="_blank" rel="noopener">CONTACT WITH OWNER</a>
+                    <button class="btn-buy" id="buyNowBtn" onclick="openPlansModal()">BUY NOW</button>
+                </div>
+                <button class="btn-plans" onclick="openPlansModal()">VIEW PLANS</button>
+            </div>
+
+            <div class="fix-text" id="fixTextBox"></div>
+        </div>
+    </main>
+
+    <!-- View Plans Modal -->
+    <div class="plans-modal-backdrop" id="plansModalBackdrop" onclick="handleBackdropClick(event)">
+        <div class="plans-modal">
+            <div class="plans-modal-head">
+                <div class="plans-modal-title">ᴘʀᴏ ᴘʟᴀɴꜱ</div>
+                <button class="icon-btn" onclick="closePlansModal()" aria-label="Close Plans">&#10005;</button>
+            </div>
+
+            <div class="plan-card">
+                <div class="plan-card-top">
+                    <span class="plan-name">7 ᴅᴀʏꜱ ᴘʟᴀɴ</span>
+                    <span class="plan-cost">ʀꜱ. 300</span>
+                </div>
+                <ul class="plan-features">
+                    <li>7 ᴅᴀʏꜱ ᴀᴄᴛɪᴠᴇ ᴘʀᴏ ᴘᴀɪʀɪɴɢ ᴀᴄᴄᴇꜱꜱ ꜰᴏʀ ʏᴏᴜʀ ɴᴜᴍʙᴇʀ</li>
+                    <li>ꜰɪxᴇᴅ ᴘᴀɪʀ ᴄᴏᴅᴇ ꜰᴀʜᴅɪxᴍᴅ ꜱᴜᴘᴘᴏʀᴛ</li>
+                    <li>ᴀᴜᴛᴏ-ʀᴇᴄᴏɴɴᴇᴄᴛ &amp; ꜰᴜʟʟ ʙᴏᴛ ᴄᴏᴍᴍᴀɴᴅ ᴀᴄᴄᴇꜱꜱ</li>
+                </ul>
+                <a class="plan-contact-btn" href="https://wa.me/923147847534?text=Assalam%20o%20Alaikum%20Fahad%2C%20I%20want%20to%20buy%207%20Days%20Plan%20(Rs.%20300)" target="_blank" rel="noopener">ᴄᴏɴᴛᴀᴄᴛ ᴏᴡɴᴇʀ (03147847534)</a>
+            </div>
+
+            <div class="plan-card highlight">
+                <div class="plan-card-top">
+                    <span class="plan-name">ᴍᴏɴᴛʜʟʏ ᴘʟᴀɴ</span>
+                    <span class="plan-cost">ʀꜱ. 500</span>
+                </div>
+                <ul class="plan-features">
+                    <li>30 ᴅᴀʏꜱ ᴀᴄᴛɪᴠᴇ ᴘʀᴏ ᴘᴀɪʀɪɴɢ ᴀᴄᴄᴇꜱꜱ ꜰᴏʀ ʏᴏᴜʀ ɴᴜᴍʙᴇʀ</li>
+                    <li>ᴘʀɪᴏʀɪᴛʏ ꜱᴇꜱꜱɪᴏɴ ꜱᴛᴀʙɪʟɪᴛʏ &amp; ꜰᴀꜱᴛ ᴘᴀɪʀɪɴɢ</li>
+                    <li>ᴅɪʀᴇᴄᴛ ᴡʜᴀᴛꜱᴀᴘᴘ ꜱᴜᴘᴘᴏʀᴛ ꜰʀᴏᴍ ᴏᴡɴᴇʀ ꜰᴀʜᴀᴅ</li>
+                </ul>
+                <a class="plan-contact-btn" href="https://wa.me/923147847534?text=Assalam%20o%20Alaikum%20Fahad%2C%20I%20want%20to%20buy%20Monthly%20Plan%20(Rs.%20500)" target="_blank" rel="noopener">ᴄᴏɴᴛᴀᴄᴛ ᴏᴡɴᴇʀ (03147847534)</a>
+            </div>
+
+            <div class="plan-card">
+                <div class="plan-card-top">
+                    <span class="plan-name">ʟɪꜰᴇᴛɪᴍᴇ ᴘʟᴀɴ</span>
+                    <span class="plan-cost">ʀꜱ. 1000</span>
+                </div>
+                <ul class="plan-features">
+                    <li>ᴘᴇʀᴍᴀɴᴇɴᴛ ᴘʀᴏ ᴀᴄᴄᴇꜱꜱ ꜰᴏʀ ʏᴏᴜʀ ʀᴇɢɪꜱᴛᴇʀᴇᴅ ɴᴜᴍʙᴇʀ</li>
+                    <li>ᴀʟʟ ᴜᴘᴄᴏᴍɪɴɢ ᴜᴘᴅᴀᴛᴇꜱ &amp; ꜰɪxᴇᴅ ᴘᴀɪʀ ꜱᴜᴘᴘᴏʀᴛ</li>
+                    <li>ᴅɪʀᴇᴄᴛ ᴘʀɪᴏʀɪᴛʏ ᴏᴡɴᴇʀ ᴀꜱꜱɪꜱᴛᴀɴᴄᴇ ᴏɴ ᴡʜᴀᴛꜱᴀᴘᴘ</li>
+                </ul>
+                <a class="plan-contact-btn" href="https://wa.me/923147847534?text=Assalam%20o%20Alaikum%20Fahad%2C%20I%20want%20to%20buy%20Lifetime%20Plan%20(Rs.%201000)" target="_blank" rel="noopener">ᴄᴏɴᴛᴀᴄᴛ ᴏᴡɴᴇʀ (03147847534)</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const OWNER_WA = '923147847534';
+        let pollTimer = null;
+        let currentCode = 'FAHDIXMD';
+        let lastAutoCopiedCode = '';
+
+        function toggleSidebar() {
+            const drawer = document.getElementById('sidebarDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            if (drawer.classList.contains('open')) {
+                closeSidebar();
+            } else {
+                drawer.classList.add('open');
+                backdrop.classList.add('open');
+            }
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebarDrawer').classList.remove('open');
+            document.getElementById('drawerBackdrop').classList.remove('open');
+        }
+
+        function openPlansModal() {
+            document.getElementById('plansModalBackdrop').classList.add('open');
+        }
+
+        function closePlansModal() {
+            document.getElementById('plansModalBackdrop').classList.remove('open');
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === 'plansModalBackdrop') {
+                closePlansModal();
+            }
+        }
+
+        function getOwnerLink(customText) {
+            const msg = encodeURIComponent(customText || 'Assalam o Alaikum Fahad, I want to contact about PRO plan.');
+            return `https://wa.me/${OWNER_WA}?text=${msg}`;
+        }
+
+        function setLoading(active, labelText = 'ᴠᴇʀɪꜰʏɪɴɢ ᴘʀᴏ ꜱᴛᴀᴛᴜꜱ & ᴘʀᴇᴘᴀʀɪɴɢ ꜰᴀʜᴅɪxᴍᴅ...') {
+            const loader = document.getElementById('animLoader');
+            const label = document.getElementById('animLabel');
+            const btn = document.getElementById('generateBtn');
+            if (active) {
+                loader.classList.add('active');
+                label.innerText = labelText;
+                btn.disabled = true;
+            } else {
+                loader.classList.remove('active');
+                btn.disabled = false;
+            }
+        }
+
+        async function copyPairCode(mode = 'button') {
+            const code = (currentCode || 'FAHDIXMD').trim();
+            const toast = document.getElementById('copyToast');
+            const btn = document.getElementById('copyBtn');
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(code);
+                } else {
+                    const tmp = document.createElement('textarea');
+                    tmp.value = code;
+                    document.body.appendChild(tmp);
+                    tmp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tmp);
+                }
+
+                const label =
+                    mode === 'auto'
+                        ? `Auto Copied: ${code}`
+                        : mode === 'tap'
+                        ? `Copied on Tap: ${code}`
+                        : `Copied Pair Code: ${code}`;
+
+                toast.innerText = label;
+                if (btn && btn.style.display !== 'none') {
+                    btn.innerText = `COPIED (${code})`;
+                    setTimeout(() => {
+                        btn.innerText = 'COPY PAIR CODE';
+                    }, 2000);
+                }
+            } catch (_) {
+                toast.innerText = `Select & Copy: ${code}`;
+            }
+        }
+
+        function showNotPro(msg = 'YOU ARE NOT PRO', userPhone = '') {
+            setLoading(false);
+            const box = document.getElementById('resultBox');
+            box.style.display = 'block';
+            box.classList.add('error-box');
+
+            document.getElementById('statusText').innerText = 'PRO ACCESS REQUIRED';
+            document.getElementById('codeText').style.display = 'none';
+            document.getElementById('copyBtn').style.display = 'none';
+            document.getElementById('copyToast').innerText = '';
+
+            const errEl = document.getElementById('errorText');
+            errEl.style.display = 'block';
+            errEl.innerText = msg;
+
+            const phoneNote = userPhone ? ` for ${userPhone}` : '';
+            document.getElementById('contactOwnerBtn').href = getOwnerLink(`Assalam o Alaikum Fahad, Contact With Owner${phoneNote}.`);
+            document.getElementById('proActions').style.display = 'block';
+
+            document.getElementById('fixTextBox').innerText = [
+                'FAHDIXMD PRO ACCESS',
+                `Status: ${msg}`,
+                'Plans: 7 Days Rs. 300 | Monthly Rs. 500 | Lifetime Rs. 1000',
+                'Owner WhatsApp: 03147847534'
+            ].join('\n');
+        }
+
+        function showPairReady(data) {
+            setLoading(false);
+            const box = document.getElementById('resultBox');
+            box.style.display = 'block';
+            box.classList.remove('error-box');
+
+            document.getElementById('errorText').style.display = 'none';
+            document.getElementById('proActions').style.display = 'none';
+
+            currentCode = (data.code || 'FAHDIXMD').trim();
+            const codeEl = document.getElementById('codeText');
+            codeEl.style.display = 'block';
+            codeEl.innerText = currentCode;
+
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.style.display = 'block';
+            copyBtn.innerText = 'COPY PAIR CODE';
+
+            document.getElementById('statusText').innerText =
+                data.status === 'connected' ? 'BOT CONNECTED & ACTIVE' : 'ENTER FAHDIXMD ON WHATSAPP NOW';
+            document.getElementById('fixTextBox').innerText = data.pairText || '';
+
+            if (lastAutoCopiedCode !== currentCode) {
+                lastAutoCopiedCode = currentCode;
+                copyPairCode('auto');
+            }
+        }
+
+        async function pollStatus(phone) {
+            clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                const res = await fetch(`/api/status/${encodeURIComponent(phone)}`);
+                const json = await res.json();
+                if (!json.status || !json.data) return;
+                const d = json.data;
+
+                if (d.error === 'YOU ARE NOT PRO') {
+                    clearInterval(pollTimer);
+                    showNotPro('YOU ARE NOT PRO', phone);
+                    return;
+                }
+
+                if (d.code || d.status === 'connected') {
+                    showPairReady(d);
+                }
+
+                if (d.status === 'connected' || d.status === 'error') {
+                    clearInterval(pollTimer);
+                }
+            }, 2500);
+        }
+
+        async function requestPairing() {
+            const phone = document.getElementById('phone').value.trim().replace(/[^0-9]/g, '');
+            if (!phone) return alert('Apna WhatsApp number enter karein.');
+
+            clearInterval(pollTimer);
+            lastAutoCopiedCode = '';
+            document.getElementById('resultBox').style.display = 'none';
+            setLoading(true, 'ᴠᴇʀɪꜰʏɪɴɢ ᴘʀᴏ ꜱᴛᴀᴛᴜꜱ & ɢᴇɴᴇʀᴀᴛɪɴɢ ꜰᴀʜᴅɪxᴍᴅ...');
+
+            try {
+                const res = await fetch('/api/pair', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ number: phone })
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.status) {
+                    showNotPro(data.message || 'YOU ARE NOT PRO', phone);
+                    return;
+                }
+
+                if (data.data) {
+                    showPairReady(data.data);
+                }
+                pollStatus(phone);
+            } catch (_) {
+                showNotPro('CONNECTION ERROR', phone);
+            }
+        }
+    </script>
+</body>
+</html>
