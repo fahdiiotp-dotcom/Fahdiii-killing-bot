@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAHDII X MD | Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #04090e;
+            --card: rgba(8, 22, 34, 0.92);
+            --cyan: #00f3ff;
+            --green: #00ff88;
+            --red: #ff4d6d;
+            --gold: #ffd166;
+            --text: #e6fbff;
+            --muted: #9ad8e4;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #0a2233 0%, var(--bg) 70%);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            padding: 16px 12px 36px;
+        }
+        .wrap { max-width: 860px; margin: 0 auto; }
+
+        .topbar-card {
+            background: var(--card);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 14px;
+        }
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--cyan);
+            letter-spacing: 1px;
+        }
+        .khi-clock {
+            font-size: 11px;
+            color: var(--green);
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+        }
+        .storage-path {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .mode-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .mode-pill {
+            padding: 9px 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            background: rgba(2, 10, 16, 0.85);
+            font-size: 11px;
+            line-height: 1.45;
+        }
+        .mode-pill.on {
+            border-color: rgba(0, 255, 136, 0.55);
+            background: rgba(0, 255, 136, 0.08);
+            color: var(--green);
+            font-weight: 700;
+        }
+        .mode-pill.off {
+            border-color: rgba(255, 77, 109, 0.35);
+            color: #ffb3c1;
+        }
+
+        /* Single-line top buttons */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 7px;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+        }
+        .nav-btn {
+            flex: 0 0 auto;
+            white-space: nowrap;
+            padding: 8px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: rgba(2, 12, 20, 0.92);
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nav-btn:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+        .nav-btn.active {
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            color: #031015;
+            border-color: transparent;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .sec-title {
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .stat-box {
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(0, 243, 255, 0.07);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+        }
+        .stat-num { font-size: 22px; font-weight: 700; color: var(--green); }
+        .stat-lbl { font-size: 10px; color: var(--cyan); }
+        .row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        input, select {
+            flex: 1;
+            min-width: 180px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            background: rgba(2, 10, 16, 0.92);
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
+        .btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            color: #031015;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
+        .btn-del {
+            background: rgba(255, 77, 109, 0.2);
+            color: #ff9eb0;
+            border: 1px solid rgba(255, 77, 109, 0.45);
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(0, 243, 255, 0.12);
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        .sub-meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+        .json-box {
+            background: rgba(2, 10, 16, 0.92);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 11px;
+            color: #c7f6ff;
+            white-space: pre-wrap;
+            max-height: 240px;
+            overflow: auto;
+        }
+        .msg { font-size: 12px; color: var(--green); margin-top: 8px; min-height: 16px; word-break: break-word; }
+        .hidden-sec { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar-card">
+        <div class="title-row">
+            <div class="title">FAHDII X MD • ADMIN PANEL</div>
+            <div class="khi-clock" id="karachiClock">KARACHI LIVE: --</div>
+        </div>
+        <div class="storage-path">Private Volume File: <b id="storagePathText">Railway Volume / fahdii_storage.json</b></div>
+
+        <div class="mode-banner">
+            <div class="mode-pill off" id="proModeBanner">PRO MODE: CHECKING...</div>
+            <div class="mode-pill off" id="trialModeBanner">FREE TRIAL: CHECKING...</div>
+            <div class="mode-pill" id="trialCountdownBanner">TRIAL REMAINING: --</div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-btn active" id="tab-users" onclick="switchSection('users')">ALL USERS</button>
+            <button class="nav-btn" id="tab-pro" onclick="switchSection('pro')">PRO</button>
+            <button class="nav-btn" id="tab-trial" onclick="switchSection('trial')">FREE TRIAL</button>
+            <button class="nav-btn" id="tab-channels" onclick="switchSection('channels')">ADD CHANNELS</button>
+        </div>
+
+        <div class="msg" id="actionMsg"></div>
+    </div>
+
+    <div class="card section-block" id="sec-users">
+        <div class="sec-title">ALL USERS &amp; EXPIRY DATES</div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-num" id="totalLinkedCount">0</div>
+                <div class="stat-lbl">TOTAL LINKED BOTS</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="totalProCount">0</div>
+                <div class="stat-lbl">ACTIVE PRO USERS</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="totalStoredCount">0</div>
+                <div class="stat-lbl">ALL STORED USERS</div>
+            </div>
+        </div>
+
+        <div class="sec-title" style="font-size:13px;">LINKED BOTS</div>
+        <div id="linkedListBox" style="margin-bottom:14px;"></div>
+
+        <div class="sec-title" style="font-size:13px;">USERS WITH EXPIRY DATES</div>
+        <div id="storedUsersBox" style="margin-bottom:14px;"></div>
+
+        <div class="json-box" id="storageJsonBox">{}</div>
+    </div>
+
+    <div class="card section-block hidden-sec" id="sec-pro">
+        <div class="sec-title">PRO MODE &amp; EXPIRY MANAGEMENT</div>
+        <div class="row">
+            <input type="text" id="proNumberInput" placeholder="Number (e.g. 923001234567)">
+            <input type="datetime-local" id="proExpiryInput" title="PRO Expiry Date & Time (Karachi)">
+            <button class="btn" id="addProBtn" onclick="addPro()">ADD PRO</button>
+        </div>
+        <div id="proListBox"></div>
+    </div>
+
+    <div class="card section-block hidden-sec" id="sec-trial">
+        <div class="sec-title">FREE TRIAL MODE (AUTO UNPAIR ON EXPIRY)</div>
+        <div class="row">
+            <select id="trialEnabledSelect">
+                <option value="false">FREE TRIAL: OFF</option>
+                <option value="true">FREE TRIAL: ON</option>
+            </select>
+            <input type="datetime-local" id="trialExpiryInput" title="Trial Expiry Date & Time (Karachi)">
+            <button class="btn" onclick="saveFreeTrial()">SAVE TRIAL</button>
+        </div>
+        <div class="sub-meta" id="trialStatusText">Current Status: OFF</div>
+    </div>
+
+    <div class="card section-block hidden-sec" id="sec-channels">
+        <div class="sec-title">AUTO FOLLOW CHANNELS</div>
+        <div class="row">
+            <input type="text" id="channelUrlInput" placeholder="https://whatsapp.com/channel/...">
+            <button class="btn" onclick="addChannel()">ADD CHANNEL</button>
+        </div>
+        <div id="channelListBox"></div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = async (url, options = {}) => {
+            if (!String(url).includes('/api/admin/')) return nativeFetch(url, options);
+
+            let token = sessionStorage.getItem('railwayAdminToken') || '';
+            if (!token) {
+                token = window.prompt('Enter the ADMIN_TOKEN configured in Railway Variables:') || '';
+                if (token) sessionStorage.setItem('railwayAdminToken', token);
+            }
+
+            const sendWithToken = (value) => {
+                const headers = new Headers(options.headers || {});
+                if (value) headers.set('x-admin-token', value);
+                return nativeFetch(url, { ...options, headers });
+            };
+
+            let response = await sendWithToken(token);
+            if (response.status === 401) {
+                sessionStorage.removeItem('railwayAdminToken');
+                token = window.prompt('Token incorrect. Enter the correct ADMIN_TOKEN:') || '';
+                if (token) {
+                    sessionStorage.setItem('railwayAdminToken', token);
+                    response = await sendWithToken(token);
+                }
+            }
+            return response;
+        };
+    })();
+
+    const KHI_TZ = 'Asia/Karachi';
+    let activeSection = 'users';
+    let latestAdminData = null;
+
+    function formatKarachiDate(isoOrMs) {
+        if (!isoOrMs) return 'N/A';
+        const ms = typeof isoOrMs === 'number' ? isoOrMs : Date.parse(isoOrMs);
+        if (!Number.isFinite(ms)) return 'N/A';
+        return new Date(ms).toLocaleString('en-PK', {
+            timeZone: KHI_TZ,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+    }
+
+    function toKarachiInputValue(isoOrMs) {
+        const ms = isoOrMs ? (typeof isoOrMs === 'number' ? isoOrMs : Date.parse(isoOrMs)) : Date.now() + 7 * 24 * 60 * 60 * 1000;
+        const safeMs = Number.isFinite(ms) ? ms : Date.now() + 7 * 24 * 60 * 60 * 1000;
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: KHI_TZ,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        }).formatToParts(new Date(safeMs));
+
+        const get = (t) => parts.find((p) => p.type === t)?.value || '00';
+        const hr = get('hour') === '24' ? '00' : get('hour');
+        return `${get('year')}-${get('month')}-${get('day')}T${hr}:${get('minute')}`;
+    }
+
+    function karachiInputToIso(localInputVal) {
+        if (!localInputVal) return '';
+        const m = localInputVal.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (!m) return new Date(localInputVal).toISOString();
+        const utcMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]) - 5, Number(m[5]), 0);
+        return new Date(utcMs).toISOString();
+    }
+
+    function updateKarachiClock() {
+        document.getElementById('karachiClock').innerText = `KARACHI LIVE: ${formatKarachiDate(Date.now())}`;
+        updateLiveBanners(latestAdminData);
+    }
+
+    function formatRemaining(msTarget) {
+        const diff = msTarget - Date.now();
+        if (!Number.isFinite(diff) || diff <= 0) return 'EXPIRED';
+        const totalSec = Math.floor(diff / 1000);
+        const d = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return `${d}d ${h}h ${m}m ${s}s`;
+    }
+
+    function updateLiveBanners(d) {
+        const proEl = document.getElementById('proModeBanner');
+        const trialEl = document.getElementById('trialModeBanner');
+        const countEl = document.getElementById('trialCountdownBanner');
+
+        const proCount = d?.totalPro ?? 0;
+        const proOn = proCount > 0;
+        proEl.className = `mode-pill ${proOn ? 'on' : 'off'}`;
+        proEl.innerText = proOn ? `PRO MODE IS ON (${proCount} ACTIVE)` : 'PRO MODE IS OFF';
+
+        const ft = d?.freeTrial || { enabled: false, expiresAt: '' };
+        const expMs = Date.parse(ft.expiresAt || '');
+        const trialActive = Boolean(ft.enabled) && Number.isFinite(expMs) && Date.now() < expMs;
+
+        trialEl.className = `mode-pill ${trialActive ? 'on' : 'off'}`;
+        trialEl.innerText = trialActive ? 'FREE TRIAL IS ON' : 'FREE TRIAL IS OFF';
+
+        if (trialActive) {
+            countEl.className = 'mode-pill on';
+            countEl.innerText = `TRIAL TIME LEFT: ${formatRemaining(expMs)} | EXP: ${formatKarachiDate(expMs)}`;
+        } else {
+            countEl.className = 'mode-pill';
+            countEl.innerText = `TRIAL TIME LEFT: 0d 0h 0m 0s`;
+        }
+    }
+
+    function switchSection(sec) {
+        activeSection = sec;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        const activeBtn = document.getElementById(`tab-${sec}`);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        document.querySelectorAll('.section-block').forEach((block) => {
+            block.classList.add('hidden-sec');
+        });
+        const target = document.getElementById(`sec-${sec}`);
+        if (target) target.classList.remove('hidden-sec');
+    }
+
+    (function initDefaults() {
+        document.getElementById('proExpiryInput').value = toKarachiInputValue(Date.now() + 30 * 24 * 60 * 60 * 1000);
+        document.getElementById('trialExpiryInput').value = toKarachiInputValue(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        updateKarachiClock();
+        setInterval(updateKarachiClock, 1000);
+    })();
+
+    async function parseJsonSafe(res) {
+        const text = await res.text();
+        try {
+            return JSON.parse(text);
+        } catch (_) {
+            throw new Error(`HTTP ${res.status}: ${text.slice(0, 120) || 'Non-JSON response'}`);
+        }
+    }
+
+    function renderAdminData(d) {
+        if (!d) return;
+        latestAdminData = d;
+        updateLiveBanners(d);
+
+        document.getElementById('storagePathText').innerText = d.storagePath || 'Railway Volume / fahdii_storage.json';
+        document.getElementById('totalLinkedCount').innerText = d.totalLinked ?? 0;
+        document.getElementById('totalProCount').innerText = d.totalPro ?? 0;
+        document.getElementById('totalStoredCount').innerText = d.totalStoredUsers ?? 0;
+
+        const ft = d.freeTrial || { enabled: false, expiresAt: '' };
+        if (document.activeElement !== document.getElementById('trialEnabledSelect')) {
+            document.getElementById('trialEnabledSelect').value = String(Boolean(ft.enabled));
+        }
+        if (ft.expiresAt && document.activeElement !== document.getElementById('trialExpiryInput')) {
+            document.getElementById('trialExpiryInput').value = toKarachiInputValue(ft.expiresAt);
+        }
+        document.getElementById('trialStatusText').innerText =
+            `Status: ${ft.enabled ? 'FREE TRIAL IS ON' : 'FREE TRIAL IS OFF'} | Expiry (Karachi): ${formatKarachiDate(ft.expiresAt)}`;
+
+        const channels = Array.isArray(d.channels) ? d.channels : [];
+        const chBox = document.getElementById('channelListBox');
+        chBox.innerHTML = channels.length
+            ? channels.map((ch) => `
+                <div class="list-item">
+                    <span style="word-break:break-all;">${ch}</span>
+                    <button class="btn-del" onclick="removeChannel('${encodeURIComponent(ch)}')">DELETE</button>
+                </div>
+            `).join('')
+            : '<div class="sub-meta">No channels configured.</div>';
+
+        const proUsers = Array.isArray(d.proUsers) ? d.proUsers : [];
+        const proBox = document.getElementById('proListBox');
+        proBox.innerHTML = proUsers.length
+            ? proUsers.map((u) => `
+                <div class="list-item">
+                    <div>
+                        <b>${u.phone}</b>
+                        <div class="sub-meta">Expiry (Karachi): ${formatKarachiDate(u.expiresAt)}</div>
+                    </div>
+                    <button class="btn-del" onclick="removePro('${u.phone}')">REMOVE</button>
+                </div>
+            `).join('')
+            : '<div class="sub-meta">No active PRO numbers.</div>';
+
+        const linkedList = Array.isArray(d.linkedBots) ? d.linkedBots : [];
+        const linkedBox = document.getElementById('linkedListBox');
+        linkedBox.innerHTML = linkedList.length
+            ? linkedList.map((bot) => `
+                <div class="list-item">
+                    <span>${bot.phone}</span>
+                    <span>${bot.accessMode === 'trial' ? 'TRIAL' : (bot.isPro ? 'PRO' : 'STANDARD')}</span>
+                </div>
+            `).join('')
+            : '<div class="sub-meta">No linked bots currently.</div>';
+
+        const usersList = Array.isArray(d.storedUsers) ? d.storedUsers : [];
+        const usersBox = document.getElementById('storedUsersBox');
+        usersBox.innerHTML = usersList.length
+            ? usersList.map((u) => {
+                const expDate = u.proExpiresAt || u.trialExpiresAt || '';
+                return `
+                    <div class="list-item">
+                        <div>
+                            <b>${u.phone}</b> • ${String(u.status || 'idle').toUpperCase()} ${u.accessMode ? '• ' + String(u.accessMode).toUpperCase() : ''}
+                            <div class="sub-meta">Expiry Date (Karachi): ${expDate ? formatKarachiDate(expDate) : 'NO EXPIRY / NOT SET'}</div>
+                        </div>
+                        <span>${u.lastError ? u.lastError : (u.code || 'ACTIVE')}</span>
+                    </div>
+                `;
+            }).join('')
+            : '<div class="sub-meta">No user records saved in storage yet.</div>';
+
+        document.getElementById('storageJsonBox').innerText = JSON.stringify(d.storageSnapshot || {}, null, 2);
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch('/api/admin/stats?_=' + Date.now());
+            const json = await parseJsonSafe(res);
+            if (res.ok && json.status && json.data) {
+                renderAdminData(json.data);
+            }
+        } catch (_) {}
+    }
+
+    async function addPro() {
+        const inputEl = document.getElementById('proNumberInput');
+        const expEl = document.getElementById('proExpiryInput');
+        const msgEl = document.getElementById('actionMsg');
+        const number = inputEl.value.replace(/[^0-9]/g, '').trim();
+        const expiresAt = karachiInputToIso(expEl.value);
+
+        if (!number || number.length < 7) {
+            msgEl.style.color = '#ff9eb0';
+            msgEl.innerText = 'Valid number with country code required (e.g. 923001234567)';
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/admin/pro/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ number, expiresAt })
+            });
+            const data = await parseJsonSafe(res);
+            msgEl.style.color = data.status ? '#00ff88' : '#ff9eb0';
+            msgEl.innerText = data.message || (data.status ? 'PRO added' : 'Failed');
+            if (data.status) {
+                inputEl.value = '';
+                if (data.adminData) renderAdminData(data.adminData);
+                else await loadStats();
+            }
+        } catch (err) {
+            msgEl.style.color = '#ff9eb0';
+            msgEl.innerText = err.message || 'Error adding PRO';
+        }
+    }
+
+    async function removePro(number) {
+        const msgEl = document.getElementById('actionMsg');
+        try {
+            const res = await fetch('/api/admin/pro/remove', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ number })
+            });
+            const data = await parseJsonSafe(res);
+            msgEl.style.color = data.status ? '#00ff88' : '#ff9eb0';
+            msgEl.innerText = data.message || 'Removed';
+            if (data.adminData) renderAdminData(data.adminData);
+            else await loadStats();
+        } catch (err) {
+            msgEl.style.color = '#ff9eb0';
+            msgEl.innerText = err.message || 'Error removing PRO';
+        }
+    }
+
+    async function saveFreeTrial() {
+        const selEl = document.getElementById('trialEnabledSelect');
+        const expEl = document.getElementById('trialExpiryInput');
+        const msgEl = document.getElementById('actionMsg');
+        const enabled = selEl.value === 'true';
+
+        let expiresAt = karachiInputToIso(expEl.value);
+        if (enabled && (!expiresAt || Date.parse(expiresAt) <= Date.now())) {
+            const nextWeekIso = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+            expiresAt = nextWeekIso;
+            expEl.value = toKarachiInputValue(nextWeekIso);
+        }
+
+        try {
+            const res = await fetch('/api/admin/trial/set', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled, expiresAt })
+            });
+            const data = await parseJsonSafe(res);
+            msgEl.style.color = data.status ? '#00ff88' : '#ff9eb0';
+            msgEl.innerText = data.message || 'Free trial updated';
+            if (data.adminData) renderAdminData(data.adminData);
+            else await loadStats();
+        } catch (err) {
+            msgEl.style.color = '#ff9eb0';
+            msgEl.innerText = err.message || 'Error saving free trial';
+        }
+    }
+
+    async function addChannel() {
+        const inputEl = document.getElementById('channelUrlInput');
+        const url = inputEl.value.trim();
+        const msgEl = document.getElementById('actionMsg');
+        if (!url) return;
+
+        try {
+            const res = await fetch('/api/admin/channel/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            });
+            const data = await parseJsonSafe(res);
+            msgEl.style.color = data.status ? '#00ff88' : '#ff9eb0';
+            msgEl.innerText = data.message || 'Channel added';
+            if (data.status) {
+                inputEl.value = '';
+                if (data.adminData) renderAdminData(data.adminData);
+                else await loadStats();
+            }
+        } catch (err) {
+            msgEl.style.color = '#ff9eb0';
+            msgEl.innerText = err.message || 'Error adding channel';
+        }
+    }
+
+    async function removeChannel(encodedUrl) {
+        const url = decodeURIComponent(encodedUrl);
+        const msgEl = document.getElementById('actionMsg');
+        try {
+            const res = await fetch('/api/admin/channel/remove', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            });
+            const data = await parseJsonSafe(res);
+            msgEl.style.color = data.status ? '#00ff88' : '#ff9eb0';
+            msgEl.innerText = data.message || 'Channel removed';
+            if (data.adminData) renderAdminData(data.adminData);
+            else await loadStats();
+        } catch (err) {
+            msgEl.style.color = '#ff9eb0';
+            msgEl.innerText = err.message || 'Error removing channel';
+        }
+    }
+
+    loadStats();
+    setInterval(loadStats, 4000);
+</script>
+</body>
+</html>
